@@ -1,8 +1,12 @@
-# Limine C Template
+# MooOS
+Basic Limine OS. No user programs or paging just self contained.
 
-This repository will demonstrate how to set up a basic kernel in C using Limine.
+Yes, I used the template. But only for setting it up! I will write my own code apart from building.
+
+---
 
 ## How to use this?
+Originally from template!
 
 ### Dependencies
 
