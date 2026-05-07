@@ -3,6 +3,9 @@
 #include <stdbool.h>
 #include <limine.h>
 
+#include "flanterm/flanterm.h"
+#include "flanterm/flanterm_backends/fb.h"
+
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
 // See specification for further info.
@@ -43,6 +46,21 @@ static void hcf(void) {
     }
 }
 
+struct flanterm_context *ft_ctx;
+
+void print(const char *str) {
+    int len = 0;
+    for (; str[len]; len++);
+    flanterm_write(ft_ctx, str, len);
+}
+
+void println(const char *str) {
+    print(str);
+
+    static char newline[2] = {'\r', '\n'};
+    flanterm_write(ft_ctx, newline, 2);
+}
+
 // The following will be our kernel's entry point.
 // If renaming kmain() to something else, make sure to change the
 // linker script accordingly.
@@ -64,13 +82,26 @@ void kmain(void) {
     // Print a nice pattern to screen as an example.
     // Note: we assume the framebuffer model is RGB with 32-bit pixels.
     volatile uint32_t *fb_ptr = framebuffer->address;
-    for (size_t y = 0; y < framebuffer->height; y++) {
-        for (size_t x = 0; x < framebuffer->width; x++) {
-            uint32_t nX = x * 255 / framebuffer->width;
-            uint32_t nY = y * 255 / framebuffer->height;
-            fb_ptr[y * (framebuffer->pitch / 4) + x] = (nY << 8) | nX;
-        }
-    }
+    ft_ctx = flanterm_fb_init(
+        NULL,
+        NULL,
+        fb_ptr, framebuffer->width, framebuffer->height, framebuffer->pitch,
+        framebuffer->red_mask_size, framebuffer->red_mask_shift,
+        framebuffer->green_mask_size, framebuffer->green_mask_shift,
+        framebuffer->blue_mask_size, framebuffer->blue_mask_shift,
+        NULL,
+        NULL, NULL,
+        NULL, NULL,
+        NULL, NULL,
+        NULL, 0, 0, 1,
+        0, 0,
+        0,
+        0
+    );
+
+    println("[MAIN] MooOS");
+    println("[MAIN] Using Limine!");
+    
 
     // We're done, just hang...
     hcf();
